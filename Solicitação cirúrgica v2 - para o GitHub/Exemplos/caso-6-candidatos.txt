@@ -1,0 +1,16 @@
+31009336 | Herniorrafia inguinal - unilateral por videolaparoscopia
+31009115 | Herniorrafia inguinal - unilateral
+31009123 | Herniorrafia inguinal no RN ou lactente
+31009360 | Herniorrafia inguinal em criança - unilateral
+31009344 | Herniorrafia recidivante por videolaparoscopia
+31009328 | Herniorrafia crural - unilateral por videolaparoscopia
+31009310 | Herniorrafia com ressecção intestinal - estrangulada - por videolaparoscopia
+31009131 | Herniorrafia lombar
+31009166 | Herniorrafia umbilical
+31009107 | Herniorrafia incisional
+31009093 | Herniorrafia epigástrica
+31009140 | Herniorrafia recidivante
+31009085 | Herniorrafia crural - unilateral
+31009158 | Herniorrafia sem ressecção intestinal encarcerada
+31009077 | Herniorrafia com ressecção intestinal - estrangulada
+31009263 | Reparação de outras hérnias (inclui herniorrafia muscular)

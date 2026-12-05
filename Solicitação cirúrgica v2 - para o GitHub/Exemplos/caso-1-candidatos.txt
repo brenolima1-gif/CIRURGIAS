@@ -1,0 +1,24 @@
+30501539 | Septoplastia por videoendoscopia
+30205271 | Adenoidectomia por videoendoscopia
+30502349 | Sinusotomia esfenoidal por videoendoscopia
+30502314 | Etmoidectomia intranasal por videoendoscopia
+30501520 | Rinosseptoplastia funcional por videoendoscopia
+30501504 | Ozena - tratamento cirúrgico por videoendoscopia
+30205280 | Ressecção de nasoangiofibroma por videoendoscopia
+30502292 | Antrostomia maxilar intranasal por videoendoscopia
+30502357 | Sinusotomia frontal intranasal por videoendoscopia
+30502322 | Sinusectomia maxilar - via endonasal por videoendoscopia
+30502365 | Sinusotomia frontal intranasal com balão por videoendoscopia
+30501512 | Perfuração do septo nasal - correção cirúrgica por videoendoscopia
+30502306 | Artéria maxilar interna - ligadura transmaxilar por videoendoscopia
+30501490 | Imperfuração coanal - correção cirúrgica intranasal por videoendoscopia
+30501474 | Corpos estranhos - retirada sob anestesia geral / hospital (nariz) - por videoendoscopia
+30501482 | Epistaxe - cauterização da artéria esfenopalatina com microscopia - unilateral por videoendoscopia
+30502209 | Sinusectomia maxilar - via endonasal
+30502233 | Sinusectomia maxilar - via oral (Caldwell-Luc)
+30502241 | Sinusectomia transmaxilar (Ermiro de Lima)
+30502225 | Sinusectomia fronto-etmoidal por via externa
+30502217 | Sinusectomia frontal com retalho osteoplástico ou via coronal
+30502071 | Etmoidectomia externa
+30502080 | Etmoidectomia intranasal
+30501458 | Turbinectomia ou turbinoplastia - unilateral

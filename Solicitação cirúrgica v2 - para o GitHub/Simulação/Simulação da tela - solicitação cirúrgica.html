@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulação: solicitação cirúrgica na Monet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1c2b4b;--ink:#111a2c;--mut:#5f6b7d;--mut2:#949eae;--bg:#f5f7f9;--line:#e3e7ec;--amarelo:#fff3a6;--amarelo2:#f6d94c;--laranja:#ffe3c2;--verde:#e5f4ec;--verde2:#1f7a4d;--vermelho:#b42318}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Instrument Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;color:var(--ink);background:var(--bg)}
+.serif{font-family:Newsreader,Georgia,"Times New Roman",serif;font-weight:400}
+button{font:inherit;cursor:pointer}
+input,select{font:inherit;color:inherit}
+.topo{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 22px}
+.logo{display:flex;align-items:center;gap:8px;font-size:17px;color:#1d2b45}
+.topo .dir{display:flex;align-items:center;gap:18px}
+.avatar{width:32px;height:32px;border-radius:50%;background:#e8ecf3;display:grid;place-items:center;font-size:12px;font-weight:600}
+.sino{position:relative}
+.sino b{position:absolute;top:-6px;right:-7px;background:#c0392b;color:#fff;font-size:10px;border-radius:9px;padding:1px 5px}
+.faixa{background:#fffbe6;border-bottom:1px solid #f1e3a0;padding:8px 22px;font-size:13px;color:#6b5a10;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.faixa strong{color:#4d4008}
+.faixa button{margin-left:auto;background:none;border:1px solid #d9c76b;border-radius:6px;padding:3px 10px;color:#6b5a10}
+.passo{font-weight:600}
+main{max-width:1180px;margin:0 auto;padding:24px 22px 110px}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:#fff;border-top:1px solid var(--line);height:62px;display:flex;justify-content:space-around;align-items:center}
+.nav div{display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--mut2);gap:3px}
+.nav .ativo{color:var(--ink);font-weight:600}
+.nav .mais{width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:22px;line-height:1}
+.btn{background:var(--navy);color:#fff;border:0;border-radius:6px;padding:9px 16px;font-weight:600}
+.btn:disabled{background:#aab3c2;cursor:not-allowed}
+.btn2{background:#fff;color:var(--ink);border:1px solid #cfd6df;border-radius:6px;padding:8px 14px}
+.btn3{background:none;border:0;color:var(--navy);padding:4px 6px;font-weight:600}
+.cartao{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:16px}
+.cartao h3{margin:0 0 10px;font-size:14px;font-weight:600}
+.rot{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;font-weight:600;margin:0 0 8px}
+.etq{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;padding:2px 7px;border-radius:5px;border:1px solid}
+.etq.novo{color:#1d4ed8;border-color:#bcd0fb;background:#eef3ff}
+.etq.pend{color:#9a6700;border-color:#f3d48a;background:#fff8e6}
+.etq.ok{color:var(--verde2);border-color:#a9dcc0;background:var(--verde)}
+.fala{margin:0 0 9px;line-height:1.5}
+.fala b{color:var(--mut);font-weight:600}
+.docs{display:flex;flex-direction:column;gap:10px}
+.doc{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:#fff}
+.doc .nome{font-weight:600}
+.doc .sub{font-size:13px;color:var(--mut)}
+.doc .acao{margin-left:auto}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:1px solid #cfd6df;border-radius:6px;padding:6px 11px;background:#fff;font-size:14px}
+.chip.novo{border-color:#bcd0fb;background:#eef3ff}
+/* processamento */
+.proc{max-width:560px;margin:60px auto}
+.proc li{list-style:none;padding:10px 0;color:var(--mut2);display:flex;gap:10px;align-items:center}
+.proc li.feito{color:var(--ink)}
+.proc li.vez{color:var(--navy);font-weight:600}
+.proc .ic{width:20px;text-align:center}
+.proc small{color:var(--mut);font-weight:400}
+/* folha */
+.cab-doc{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.cab-doc h1{margin:0 auto 0 0;font-size:28px}
+.grade{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+@media (max-width:980px){.grade{grid-template-columns:1fr}}
+.papel{background:#fff;border:1px solid var(--line);border-radius:4px;padding:32px 34px;box-shadow:0 1px 2px rgba(17,26,44,.04)}
+.papel .med{font-family:Newsreader,Georgia,serif;font-size:22px;color:#111}
+.papel .med2{font-size:12px;color:#444;margin-top:3px}
+.papel .med3{font-size:11.5px;color:#666;margin-top:2px}
+.papel hr{border:0;border-top:1px solid #ddd;margin:14px 0 18px}
+.papel .tit{text-align:center;font-size:15px;font-weight:600;letter-spacing:2.7px;text-transform:uppercase;margin:4px 0 18px}
+.papel .pac{font-size:13.5px;line-height:1.55;margin-bottom:12px}
+.papel .pac b{font-weight:700}
+.sec{margin-top:16px}
+.sec h4{margin:0 0 5px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#222}
+.ed{font-size:14px;line-height:1.55;color:#222;outline:none;border-radius:4px;padding:2px 4px;margin:0 -4px}
+.ed:hover{background:#f7f9fc}
+.ed:focus{background:#f1f5fb;box-shadow:0 0 0 1px #c9d5ea}
+.ac{background:var(--amarelo);border-bottom:2px solid var(--amarelo2);border-radius:3px;padding:0 2px}
+.c2{background:#ffe9a8;border-bottom:2px dashed #c48a00;border-radius:3px;cursor:help}
+table.t{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+table.t th{text-align:left;font-size:11px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid #ddd;padding:6px 6px}
+table.t td{border-bottom:1px solid #eee;padding:7px 6px;vertical-align:top}
+tr.pend td{background:#fff8ec}
+tr.pend td:first-child{box-shadow:inset 3px 0 0 #f0a93b}
+.aviso-ic{color:#c27803;font-weight:700}
+.cod{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+select.sel,input.inp{border:1px solid #cfd6df;border-radius:5px;padding:3px 5px;background:#fff;font-size:13px}
+select.sel.falta{background:var(--amarelo);border-color:var(--amarelo2)}
+input.qtd{width:46px}
+.conf{font-size:12px;border-radius:5px;padding:3px 8px;border:1px solid #f0a93b;background:#fff;color:#9a5b00;font-weight:600;white-space:nowrap}
+.conf.ok{border-color:#a9dcc0;background:var(--verde);color:var(--verde2)}
+.x{background:none;border:0;color:var(--mut2);font-size:16px;padding:0 4px}
+.linha-acoes{display:flex;gap:12px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.rel{border:1px solid #d6deea;border-radius:8px;margin-top:10px;background:#fbfcfe}
+.rel .topo-rel{display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid #e6ebf2;flex-wrap:wrap}
+.rel .lista{max-height:300px;overflow:auto}
+.rel .it{display:flex;gap:10px;align-items:flex-start;padding:7px 12px;border-bottom:1px solid #eef1f6;font-size:13px}
+.rel .it .mot{font-size:11.5px;color:var(--mut)}
+.rel .grupo{padding:7px 12px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);background:#f3f6fa}
+.mais-it{border:1px solid #cfd6df;background:#fff;border-radius:5px;width:26px;height:26px;flex:none;font-size:16px;line-height:1}
+.opme-marcas{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.opme-marcas input{width:118px}
+.cont{font-size:11.5px;font-weight:600;border-radius:10px;padding:1px 8px}
+.cont.falta{background:#fff1cc;color:#8a5a00}
+.cont.ok{background:var(--verde);color:var(--verde2)}
+input.hist{background:#fff8ec;border-color:#f0a93b}
+input.falta-i{background:var(--amarelo);border-color:var(--amarelo2)}
+.forn{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.fchip{display:inline-flex;align-items:center;gap:4px;border:1px solid #cfd6df;border-radius:14px;padding:3px 4px 3px 10px;font-size:13px;background:#fff}
+.fchip.hist{background:#fff8ec;border-color:#f0a93b}
+.assin{margin-top:46px;text-align:center;font-size:12px}
+.assin .l{width:250px;border-top:1px solid #333;margin:0 auto 5px}
+.lado{position:sticky;top:120px}
+.painel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px}
+.painel h3{margin:0 0 4px;font-size:15px}
+.painel .sub{font-size:12.5px;color:var(--mut);margin-bottom:12px}
+.av{display:flex;gap:8px;padding:9px 0;border-top:1px solid #eef1f5;font-size:13px;line-height:1.45}
+.av .n{flex:none;width:20px;height:20px;border-radius:50%;background:#fff1cc;color:#8a5a00;font-size:11px;font-weight:700;display:grid;place-items:center;margin-top:1px}
+.av.res{color:var(--mut2);text-decoration:line-through}
+.av.res .n{background:var(--verde);color:var(--verde2)}
+.av .vi{margin-left:auto;flex:none}
+.bloq{background:#f3f5f9;border-radius:8px;padding:10px 12px;font-size:12.5px;color:#334;margin-top:12px;line-height:1.5}
+.banner{border:1px solid #f0c36d;background:#fffaf0;border-radius:10px;padding:14px 16px;margin-bottom:16px}
+.banner .q{font-weight:600;margin-bottom:6px}
+.banner ul{margin:6px 0 10px 18px;padding:0;font-size:14px}
+.banner .acts{display:flex;gap:8px}
+.nota{font-size:12px;color:var(--mut)}
+.modal-f{position:fixed;inset:0;background:rgba(17,26,44,.42);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
+.modal{background:#fff;border-radius:12px;max-width:560px;width:100%;padding:22px 24px;max-height:88vh;overflow:auto}
+.modal h2{margin:0 0 8px;font-size:22px}
+.modal ul{padding-left:18px;margin:8px 0 14px;font-size:14px;line-height:1.55}
+.modal .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.opc{display:block;width:100%;text-align:left;border:1px solid #cfd6df;border-radius:8px;padding:12px 14px;background:#fff;margin-bottom:10px}
+.opc b{display:block}
+.opc span{font-size:13px;color:var(--mut)}
+.campo-uso{width:100%;border:1px solid #cfd6df;border-radius:6px;padding:7px 9px;margin:4px 0 12px}
+.toast{position:fixed;bottom:78px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:8px;padding:10px 16px;font-size:14px;z-index:60;display:none}
+.final-acts{display:flex;gap:10px;justify-content:center;margin:18px 0}
+.oculto{display:none!important}
+@media print{
+ .topo,.faixa,.nav,.final-acts,.nao-imprime{display:none!important}
+ body{background:#fff}
+ main{padding:0;max-width:none}
+ .papel{border:0;box-shadow:none;padding:0}
+}
+</style>
+</head>
+<body>
+<div class="topo">
+  <div class="logo"><svg width="34" height="14" viewBox="0 0 34 14" fill="none"><path d="M1 13 C 8 -3, 14 -3, 20 9 S 30 12, 33 3" stroke="#2f8f86" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Monet Health</div>
+  <div class="dir"><span class="sino">🔔<b>7</b></span><span class="avatar">BA</span></div>
+</div>
+<div class="faixa"><strong>SIMULAÇÃO</strong> Caso fictício de otorrino; nada aqui é salvo, enviado ou emitido de verdade. <span class="passo" id="passo"></span><button onclick="recomecar()">Recomeçar</button></div>
+
+<main>
+<!-- TELA 1: CONSULTA -->
+<section id="t1">
+  <div class="cab-doc"><h1 class="serif">Paciente Fictício Um</h1><span class="etq ok">ASSINADA</span></div>
+  <p class="nota" style="margin-top:-8px">Consulta · 03/12/2026, 10:40 · Convênio Fictício Saúde · Otorrinolaringologia</p>
+  <div class="grade">
+    <div>
+      <div class="cartao">
+        <p class="rot">Conduta</p>
+        <div style="line-height:1.55">Rinossinusite crônica maxilar e etmoidal à direita refratária a tratamento clínico, desvio septal e hipertrofia de conchas inferiores. Indicada cirurgia: septoplastia videoendoscópica, sinusectomia maxilar e etmoidectomia por videoendoscopia à direita, turbinectomia bilateral. CID J32.8 e J34.2.</div>
+      </div>
+      <div class="cartao">
+        <p class="rot">Transcrição</p>
+        <p class="fala"><b>Médico:</b> Bom dia. Como está o nariz?</p>
+        <p class="fala"><b>Paciente:</b> Do mesmo jeito, doutor. Entupido dos dois lados, mais do lado direito, faz uns três anos. E desde o começo do ano tive umas quatro sinusites, sempre do lado direito, com aquela secreção amarela e dor na bochecha.</p>
+        <p class="fala"><b>Médico:</b> E o tratamento que a gente fez?</p>
+        <p class="fala"><b>Paciente:</b> Usei o spray de corticoide todo dia por seis meses e fiz a lavagem. Melhorou um pouco, mas voltou. Tomei antibiótico três vezes esse ano.</p>
+        <p class="fala"><b>Médico:</b> Você fez a tomografia que eu pedi?</p>
+        <p class="fala"><b>Paciente:</b> Fiz no mês passado, mas esqueci o resultado em casa.</p>
+        <p class="fala"><b>Médico:</b> Tudo bem. Vamos fazer a nasofibroscopia agora.</p>
+        <p class="fala" style="color:var(--mut2)">(...)</p>
+        <p class="fala"><b>Médico:</b> Na nasofibroscopia o septo está desviado para a direita, bem obstrutivo, as conchas inferiores estão grandes dos dois lados e tem secreção purulenta saindo do meato médio direito, com edema no meato médio direito. Do lado esquerdo o meato médio está livre.</p>
+        <p class="fala"><b>Médico:</b> Pela história, pelo exame e pelo que você me contou da tomografia, a indicação é cirúrgica. Vou fazer a septoplastia por vídeo, a sinusectomia maxilar e a etmoidectomia, tudo à direita, e a turbinectomia das duas conchas inferiores. Internação de um dia, anestesia geral.</p>
+        <p class="fala"><b>Médico:</b> Vou pedir a lâmina do microdebridador, uma, e um hemostático absorvível, um. Para a lâmina pode colocar Medtronic ou Storz. Os fornecedores de sempre: Inbone, Veritas e Maximedica.</p>
+      </div>
+    </div>
+    <div>
+      <div class="cartao">
+        <p class="rot">Documentos da consulta</p>
+        <div class="docs">
+          <div class="doc"><div><div class="nome">Relatório ao paciente</div><div class="sub">Pronto</div></div><span class="etq ok acao">PRONTO</span></div>
+          <div class="doc" style="border-color:#bcd0fb;background:#f7f9ff"><div><div class="nome">Solicitação cirúrgica <span class="etq novo">NOVO</span></div><div class="sub">Apareceu porque a conduta indica cirurgia</div></div><button class="btn acao" onclick="abrirSolicitacao()">Abrir</button></div>
+        </div>
+        <p class="rot" style="margin-top:16px">+ Outro documento</p>
+        <div class="chips"><span class="chip">Receita</span><span class="chip">Pedido de exames</span><span class="chip">Atestado</span><span class="chip">Encaminhamento</span><span class="chip novo">Solicitação cirúrgica</span><span class="chip">Outro na Memed</span></div>
+      </div>
+      <p class="nota">Na plataforma real, os documentos ficam no fim da consulta, como hoje. A solicitação cirúrgica só aparece sozinha quando a conduta indica cirurgia.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TELA 2: MONTANDO -->
+<section id="t2" class="oculto">
+  <div class="proc">
+    <h2 class="serif" style="font-size:26px;margin:0 0 6px">Montando a solicitação</h2>
+    <p class="nota" style="margin:0 0 16px">Na plataforma isso leva alguns segundos. Os passos marcados "sem IA" são programas fixos, que não inventam nada.</p>
+    <ul id="procl" style="padding:0;margin:0"></ul>
+  </div>
+</section>
+
+<!-- TELA 3: FOLHA EDITÁVEL -->
+<section id="t3" class="oculto">
+  <div class="cab-doc">
+    <h1 class="serif">Solicitação cirúrgica</h1>
+    <button class="btn2" onclick="toast('Abre os dados do cadastro do paciente (simulação).')">Dados do paciente</button>
+    <button class="btn2" onclick="toast('Abre suas preferências: fornecedores preferidos, pacotes, cabeçalho (simulação).')">Preferências</button>
+    <button class="btn2" onclick="toast('Gera de novo a partir da conduta, perdendo as edições (simulação).')">Tirar da conduta de novo</button>
+    <button class="btn" id="bEmitir" onclick="emitir()">Emitir ▾</button>
+  </div>
+  <div id="bannerHist" class="banner oculto">
+    <div class="q">No seu último pedido de septoplastia (conjunto usado 3 vezes) você usou:</div>
+    <ul>
+      <li>Lâmina do microdebridador: Medtronic, Storz, Olympus</li>
+      <li>Hemostático absorvível: Ethicon, Baxter, B. Braun</li>
+      <li>Fornecedores: Inbone, Veritas, Maximedica</li>
+    </ul>
+    <div class="acts"><button class="btn" onclick="usarHistorico()">Sim, usar</button><button class="btn2" onclick="fecharHist()">Não</button></div>
+    <p class="nota" style="margin:8px 0 0">Vem dos seus pedidos já emitidos com o mesmo procedimento principal. Guarda só material, marcas e fornecedores, nunca dado de paciente. Histórico fictício desta simulação.</p>
+  </div>
+  <div class="grade">
+    <div class="papel" id="papel">
+      <div class="med">Breno Lima de Almeida</div>
+      <div class="med2">Otorrinolaringologia · CRM-SP 230.594 · RQE 139934</div>
+      <div class="med3">Domingos de Morais, 2781</div>
+      <hr>
+      <div class="tit">Solicitação de procedimento cirúrgico</div>
+      <div class="pac"><b>Paciente:</b> Paciente Fictício Um · nasc. 14/03/1985 · CPF 000.000.001-91<br><b>Convênio:</b> Convênio Fictício Saúde · carteirinha 0000 1111 2222 3333</div>
+
+      <div class="sec"><h4>Regime</h4>
+        <div class="ed" contenteditable="true">Internação de um dia, anestesia geral.</div>
+        <div style="margin-top:6px;font-size:14px">Caráter: <select class="sel falta" id="carater" onchange="atualizar()"><option value="">[A CONFIRMAR]</option><option>Eletivo</option><option>Urgência</option></select></div>
+      </div>
+      <div class="sec"><h4>Relatório clínico</h4><div class="ed" contenteditable="true">Paciente refere obstrução nasal bilateral, mais à direita, há cerca de três anos. Desde o começo do ano, refere cerca de quatro sinusites, sempre à direita, com secreção amarela e dor na bochecha. Usou spray de corticoide todos os dias por seis meses e fez lavagem nasal, com melhora parcial e retorno dos sintomas. Refere uso de antibiótico três vezes esse ano. Refere ter feito tomografia no mês passado.</div></div>
+      <div class="sec"><h4>Exame físico</h4><div class="ed" contenteditable="true">Rinoscopia: desvio septal à direita, área II e III. Mucosa nasal pálida.</div></div>
+      <div class="sec"><h4>Nasofibroscopia</h4><div class="ed" contenteditable="true">Septo desviado para a direita, descrito como bem obstrutivo. Conchas inferiores grandes dos dois lados. Secreção purulenta saindo do meato médio direito, com edema no meato médio direito. Meato médio esquerdo livre.</div></div>
+      <div class="sec"><h4>Exames complementares</h4><div class="ed" contenteditable="true">Tomografia, realizada no mês passado, segundo relato na consulta. Data: <span class="ac">[A CONFIRMAR]</span>. Serviço: <span class="ac">[A CONFIRMAR]</span>. Quem assinou: <span class="ac">[A CONFIRMAR]</span>. Resultado não disponível na consulta: paciente não trouxe o resultado.</div></div>
+      <div class="sec"><h4>Justificativa da indicação</h4><div class="ed" contenteditable="true" id="just"></div></div>
+      <div class="sec"><h4>CID</h4><div style="font-size:14px;line-height:1.6">J32.8 · Outras sinusites crônicas<br>J34.2 · Desvio do septo nasal</div></div>
+
+      <div class="sec"><h4>Procedimentos</h4>
+        <table class="t"><thead><tr><th></th><th>Código</th><th>Procedimento (termo da tabela TUSS)</th><th>Qtd</th><th>Lado</th><th>Principal</th><th></th><th></th></tr></thead><tbody id="procs"></tbody></table>
+        <div class="linha-acoes nao-imprime">
+          <button class="btn3" onclick="toast('Busca na tabela TUSS por nome ou número; o código digitado pelo médico entra já conferido (simulação).')">+ Procedimento</button>
+          <button class="btn3" onclick="alternarRel()" id="bRel">Ver relacionados ▾</button>
+        </div>
+        <div class="rel oculto nao-imprime" id="rel">
+          <div class="topo-rel"><b style="font-size:13px">Códigos da mesma área dos que estão no pedido</b><input class="inp" placeholder="filtrar…" oninput="desenharRel(this.value)" style="margin-left:auto;width:170px"></div>
+          <div class="lista" id="relLista"></div>
+          <div class="nota" style="padding:8px 12px">Sem IA: pela numeração da tabela (30501… nariz, 30502… seios paranasais). Primeiro os que você já usou, depois os da mesma via. Cada um entra com ⚠, com lado a preencher.</div>
+        </div>
+      </div>
+
+      <div class="sec"><h4>Materiais e equipamentos (do hospital)</h4><div class="ed nota" contenteditable="true" style="color:var(--mut2)">Nenhum dito na consulta. Clique para escrever.</div></div>
+
+      <div class="sec"><h4>OPME</h4>
+        <table class="t"><thead><tr><th>Item</th><th>Qtd</th><th>Uso do material</th><th>Achado do caso</th><th>Marcas (mínimo 3)</th><th></th></tr></thead><tbody id="opme"></tbody></table>
+        <div class="linha-acoes nao-imprime"><input class="inp" list="listaMat" id="novoMat" placeholder="+ OPME: digite o material…" style="width:240px"><button class="btn3" onclick="addMat()">Adicionar</button></div>
+        <datalist id="listaMat"><option>Lâmina do microdebridador</option><option>Hemostático absorvível</option><option>Splint nasal de silicone</option><option>Tampão nasal absorvível</option></datalist>
+        <datalist id="listaMarca"><option>Medtronic</option><option>Storz</option><option>Olympus</option><option>Ethicon</option><option>Baxter</option><option>B. Braun</option></datalist>
+      </div>
+
+      <div class="sec"><h4>Fornecedores (mínimo 3)</h4>
+        <div class="forn" id="forn"></div>
+        <div class="linha-acoes nao-imprime"><input class="inp" list="listaEmp" id="novoForn" placeholder="digite o fornecedor…" style="width:300px"><button class="btn3" onclick="addForn()">Adicionar</button><span class="nota">Catálogo de 268 empresas + seus cadastros</span></div>
+        <datalist id="listaEmp"></datalist>
+      </div>
+
+      <div class="sec" style="font-size:14px;margin-top:22px">À disposição da auditoria médica.<br>São Paulo, 3 de dezembro de 2026.</div>
+      <div class="assin"><div class="l"></div><b>Breno Lima de Almeida</b><br>CRM-SP 230.594 · RQE 139934</div>
+    </div>
+
+    <div class="lado nao-imprime">
+      <div class="painel">
+        <h3>Para conferir antes de emitir</h3>
+        <div class="sub">Os avisos somem sozinhos quando você resolve o que pedem.</div>
+        <div id="avisos"></div>
+        <div class="av" id="etapaC"></div>
+        <div class="bloq" id="bloq"></div>
+      </div>
+      <p class="nota" style="margin-top:10px">⚠ laranja = sugerido pela Monet, ainda não conferido. Amarelo = falta dado. Só código não conferido trava o Emitir; o resto avisa e deixa emitir.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TELA 4: EMITIDO -->
+<section id="t4" class="oculto">
+  <div class="cab-doc nao-imprime"><h1 class="serif">Solicitação emitida</h1><span class="etq ok" id="formaAss">ASSINADA</span></div>
+  <div class="final-acts"><button class="btn" onclick="window.print()">Baixar PDF / imprimir</button><button class="btn2" onclick="voltarFolha()">Voltar à folha</button></div>
+  <div class="papel" id="papelFinal" style="max-width:820px;margin:0 auto"></div>
+  <p class="nota nao-imprime" style="text-align:center;margin-top:12px">É assim que o pedido sai: sem destaques, sem avisos e sem as células de marca vazias. O envio ao convênio ou ao hospital continua com você.</p>
+</section>
+</main>
+
+<div class="nav"><div class="ativo">▦<span>Agenda</span></div><div>👥<span>Pacientes</span></div><div><span class="mais">+</span><span style="color:var(--ink);font-weight:600">Nova</span></div><div>▤<span>Modelos</span></div><div>◍<span>Site</span></div></div>
+
+<div class="modal-f" id="mf"><div class="modal" id="md"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const DADOS = {"rel": [["30502349", "Sinusotomia esfenoidal por videoendoscopia", "mesma área; já usado em pedido anterior"], ["30502357", "Sinusotomia frontal intranasal por videoendoscopia", "mesma área; já usado em pedido anterior"], ["30501199", "Exérese de tumor nasal por vídeo-endoscópico", "mesma área; mesma via (vídeo)"], ["30501210", "Fístula liquórica - tratamento cirúrgico por vídeo-endoscópico intranasal", "mesma área; mesma via (vídeo)"], ["30501474", "Corpos estranhos - retirada sob anestesia geral / hospital (nariz) - por videoendoscopia", "mesma área; mesma via (vídeo)"], ["30501482", "Epistaxe - cauterização da artéria esfenopalatina com microscopia - unilateral por videoendoscopia", "mesma área; mesma via (vídeo)"], ["30501490", "Imperfuração coanal - correção cirúrgica intranasal por videoendoscopia", "mesma área; mesma via (vídeo)"], ["30501504", "Ozena - tratamento cirúrgico por videoendoscopia", "mesma área; mesma via (vídeo)"], ["30501512", "Perfuração do septo nasal - correção cirúrgica por videoendoscopia", "mesma área; mesma via (vídeo)"], ["30501520", "Rinosseptoplastia funcional por videoendoscopia", "mesma área; mesma via (vídeo)"], ["30502101", "Exérese de tumor de seios paranasais por via endoscopica", "mesma área; mesma via (vídeo)"], ["30502292", "Antrostomia maxilar intranasal por videoendoscopia", "mesma área; mesma via (vídeo)"], ["30502306", "Artéria maxilar interna - ligadura transmaxilar por videoendoscopia", "mesma área; mesma via (vídeo)"], ["30502365", "Sinusotomia frontal intranasal com balão por videoendoscopia", "mesma área; mesma via (vídeo)"], ["30501016", "Abscesso ou hematoma de septo nasal - drenagem", "mesma área"], ["30501024", "Abscesso ou hematoma de septo nasal - drenagem sob anestesia geral", "mesma área"], ["30501040", "Alongamento de columela", "mesma área"], ["30501059", "Biópsia de nariz", "mesma área"], ["30501067", "Corneto inferior - cauterização linear - unilateral", "mesma área"], ["30501075", "Corneto inferior - infiltração medicamentosa (unilateral)", "mesma área"], ["30501083", "Corpos estranhos - retirada em consultório (nariz)", "mesma área"], ["30501091", "Corpos estranhos - retirada sob anestesia geral / hospital (nariz)", "mesma área"], ["30501113", "Epistaxe - cauterização (qualquer técnica)", "mesma área"], ["30501121", "Epistaxe - cauterização da artéria esfenopalatina com microscopia - unilateral", "mesma área"], ["30501130", "Epistaxe - cauterização das artérias etmoidais com microscopia - unilateral", "mesma área"], ["30501148", "Epistaxe - ligadura das artérias etmoidais - acesso transorbitário - unilateral", "mesma área"], ["30501156", "Epistaxe - tamponamento antero-posterior", "mesma área"], ["30501164", "Epistaxe - tamponamento anterior", "mesma área"], ["30501172", "Epistaxe - tamponamento antero-posterior sob anestesia geral", "mesma área"], ["30501180", "Exérese de tumor com abordagem craniofacial oncológica (tempo facial) pirâmide nasal", "mesma área"], ["30501202", "Fechamento de fístula liquórica transnasal", "mesma área"], ["30501229", "Fraturas dos ossos nasais - redução cirúrgica e gesso", "mesma área"], ["30501237", "Fraturas dos ossos nasais - redução incruenta e gesso", "mesma área"], ["30501245", "Imperfuração coanal - correção cirúrgica intranasal", "mesma área"], ["30501253", "Imperfuração coanal - correção cirúrgica transpalatina", "mesma área"], ["30501261", "Ozena - tratamento cirúrgico", "mesma área"], ["30501270", "Perfuração do septo nasal - correção cirúrgica", "mesma área"], ["30501288", "Polipectomia - unilateral (nariz)", "mesma área"], ["30501296", "Reconstrução de unidade anatômica do nariz - por estágio", "mesma área"], ["30501300", "Reconstrução total de nariz - por estágio", "mesma área"], ["30501318", "Ressecção de tumores malignos transnasais", "mesma área"], ["30501326", "Rinectomia parcial", "mesma área"], ["30501334", "Rinectomia total", "mesma área"], ["30501342", "Rinoplastia reparadora", "mesma área"], ["30501350", "Rinosseptoplastia funcional", "mesma área"], ["30501369", "Septoplastia (qualquer técnica sem vídeo)", "mesma área"], ["30501377", "Sinéquia nasal - ressecção unilateral - qualquer técnica", "mesma área"], ["30501385", "Tratamento cirúrgico da atresia narinária", "mesma área"], ["30501393", "Tratamento cirúrgico de deformidade nasal congênita", "mesma área"], ["30501407", "Tratamento cirúrgico do rinofima", "mesma área"], ["30501415", "Tratamento cirúrgico reparador do nariz em sela", "mesma área"], ["30501423", "Tratamento de deformidade traumática nasal", "mesma área"], ["30501431", "Tumor intranasal - exérese por rinotomia lateral", "mesma área"], ["30501440", "Tumor intranasal - exérese por via transnasal", "mesma área"], ["30501466", "Turbinoplastia por radiofrequência", "mesma área"], ["30501547", "Fratura de osso próprio de nariz - tratamento conservador", "mesma área"], ["30502012", "Angiofibroma - ressecção transmaxilar e/ou transpalatina", "mesma área"], ["30502020", "Antrostomia maxilar intranasal", "mesma área"], ["30502039", "Artéria maxilar interna - ligadura transmaxilar", "mesma área"], ["30502047", "Cisto naso-alveolar e globular - exérese", "mesma área"], ["30502063", "Descompressão transetmoidal do canal óptico", "mesma área"], ["30502071", "Etmoidectomia externa", "mesma área"], ["30502080", "Etmoidectomia intranasal", "mesma área"], ["30502098", "Exérese de tumor com abordagem craniofacial oncológica seios...(tempo facial)", "mesma área"], ["30502110", "Fístula oro-antral - tratamento cirúrgico", "mesma área"], ["30502128", "Fístula oronasal - tratamento cirúrgico", "mesma área"], ["30502136", "Maxilectomia incluindo exenteração de órbita", "mesma área"], ["30502144", "Maxilectomia parcial", "mesma área"], ["30502152", "Maxilectomia total", "mesma área"], ["30502160", "Pólipo antro-coanal de Killiam - exérese", "mesma área"], ["30502179", "Punção maxilar transmeática ou via fossa canina", "mesma área"], ["30502187", "Ressecção de tumor benigno", "mesma área"], ["30502195", "Biópsia de seios paranasais - qualquer via", "mesma área"], ["30502209", "Sinusectomia maxilar - via endonasal", "mesma área"], ["30502217", "Sinusectomia frontal com retalho osteoplástico ou via coronal", "mesma área"], ["30502225", "Sinusectomia fronto-etmoidal por via externa", "mesma área"], ["30502233", "Sinusectomia maxilar - via oral (Caldwell-Luc)", "mesma área"], ["30502241", "Sinusectomia transmaxilar (Ermiro de Lima)", "mesma área"], ["30502250", "Sinusotomia esfenoidal", "mesma área"], ["30502268", "Sinusotomia frontal intranasal", "mesma área"], ["30502276", "Sinusotomia frontal via externa", "mesma área"]], "emp": ["3D MEDICAL", "7 IMPLANTES COMERCIO", "9 IMPLANTES", "A2-MEDICAL SUPPLY", "ABBOTT LABORATORIOS DO BRASIL LTDA", "ACACIA COMERCIO", "ACERTTA DISTRIBUIDORA HOSPITALAR LTDA", "ACF MEDIKAL", "ADM ADMINISTRADORA D", "ADRIA S.R.L. - ITALIA", "AESCULAP", "AFAMED", "ALEFH MEDICAL", "ALFA MEDICINA", "ALLENT COMERCIO, IMPORTACAO E DISTRIBUICAO DE MATERIAIS MEDICOS LTDA", "ALLERGAN", "ALPHA CARE", "ALPHALIFE MATERIAIS", "AMPLITUDE", "AR LASER", "ARTHREX DO BRASIL IMPORTACAO E COMERCIO DE EQUIPAMENTOS MEDICOS LTDA", "ARTMED", "ATOMED", "AUDITE COMERCIO DEA", "AUDTEC - CENTRO AUDI", "AUREA SOLUCOES EMSA", "AUTO SUTURE DO BRASIL LTDA", "BAXTER MATRIZ", "BEIJING", "BEL MICRO", "BIO INOVA COMERCIAL E DISTRIBUIDORA DE PRODUTOS MEDICOS LTDA", "BIO LIFE", "BIOACTIVE", "BIOCARDIO COMERICO E", "BIOCARE COMERCIO E", "BIOIMPORTS COMERCIO IMPORTACAO, EXPORTACAO DE PRODUTOS MEDICOS LTDA", "BIOMAX MEDICAL COMERCIO E REPRESENTACOES LTDA", "BIOMERCO COMERCIO DE PROTESES E PRODUTOS MEDICOS EIRELI", "BIOSAT PRODUTOS MEDICOS LTDA", "BM9 COMERCIO", "BONE SURGICAL EQUIPAMENTOS MEDICOS EIRELI", "BOSTON SCIENTIFIC DO BRASIL LTDA", "BRAIN SPINE", "C2RV DISTRIBUICAO E IMPORTACAO DE MATERIAIS MEDICOS E HOSPITALARES LTDA", "CD DENTAL LTDA", "CIRURGICA MAFRA", "CLINMED", "COFER", "COMERCIAL COMMED PRODUTOS HOSPITALARES LTDA", "COMERCIAL INNOVATION", "COMERCIAL PRIME", "CONMED DO BRASIL COMERCIO, IMPORTACAO E EXPORTACAO DE PRODUTOS MEDICOS HOSPITALARES LTDA", "COSMAN MEDICAL", "COVIDIEN", "CR MONTEIRO PINTOA", "CUSTOM MEDICAL", "DELTA MEDICAL", "DENUO MEDIC IMPORTACAO E EXPORTACAO LTDA", "DIPROMED", "DISTRIBUIDORA J.N ME", "DNA BIOTECNOLOGIA COMERCIO E IMPORTACAO DE PRODUTOS PARA SAUDE LTDA", "DONGGUAN", "DORTMED", "DPA DISTRIBUIDORA PAULISTA DE ARTIGOS MEDICOS LTDA", "EAGLE MEDICAL COMERC", "ELITE PRODUT MEDICOS", "ENDOCTOR PRODUTOS MEDICOS LTDA", "ENDOLOG", "EPIMED", "ESTABLISHMENT LABS BRASIL PRODUTOS PARA SAUDE LTDA", "EURO PARTS", "EUROPRO COMERCIAL LTDA", "EVEREST", "EVOLVE", "F2 MEDICAL COMERCIO IMPORTACAO E EXPORTACAO LTDA (MATRIZ FILIAIS", "FACEMEDICAL", "FAGA MEDICAL", "FARMASEG", "FHARAMED", "FIXAMED", "FIXDRY", "FIXEN MED COMERCIAL E DISTRIBUIDORA DE PRODUTOS MEDICOS LTDA", "FOCCUS MEDICAL EQUIPAMENTOS MEDICOS EIRELI", "FOXMED", "FRATER MEDICAL COMERCIO DE MATERIAIS CIRURGICOS LTDA", "GCA BRASIL IMPORTACAO E EXPORTACAO LTDA", "GENIUS", "GF MEDICAL", "GLOBAL", "GLOBOMED COMERCIAL LTDA", "GRAFENO", "GRAN BONE", "GUANGZHOU", "GUINEZ INTERNAT", "GUSMED DO BRASIL COMERCIO E LOCACAO DE PRODUTOS MEDICOS LTDA", "GW CONMED", "HANDLE COMERCIO DE EQUIPAMENTOS MEDICOS LTDA", "HELP MED IMPLANTES", "HYPERMEDICARD", "IMACT", "IMPERIUM", "IMPLAFIX", "IMPLAMED", "IMPLAMEDIMPLANTES ESPECIALIZADOS COM IMPOR E EXPOR LTD", "INBONE COMERCIO, IMPORTACAO E EXPORTACAO DE PRODUTOS MEDICOS LTDA", "INCOMEPE", "INTEGRIT COMERCIO", "INTERMEDIC", "INVASIVE SP", "IOMED ORTOPEDIA ESPECIALIZADA LTDA", "J ACOMERCIO", "J AIMPLANTES", "JD MEDICAL DISTRIBUIDORA DE MATERIAL CIRURGICO LTDA", "JM PRIME COMERCIO E IMPORTACAO DE PRODUTOS MEDICOS E HOSPITALARES LTDA", "JOHNSON E JOHNSON BR IND COM PROD SAUDE LTDA", "JV MEDIC", "KING LIFE MED", "KRAFT SPINE", "LAIBO MEDICAL", "LAM MEDICAL COMERCIO DE MATERIAIS CIRURGICOS LTDA", "LAMIQUALI", "LIBERMED", "LIFE SPINE IMPLANTES", "LIMACORPORATE", "LIVE MEDICINE COMERCIO E IMPORTACAO DE PRODUTOS CIRURGICOS MEDICO HOSPITALARES LTDA", "LOKTAL MEDICAL ELECT", "LOTTUS COMERCIO, IMPORTACAO E EXPORTACAO DE MATERIAIS MEDICOS LTDA", "LOTUS MEDICAL", "LUIZ GUILHERME SARTORI & CIA", "M.I.SURGICAL", "MAGNUM IMPORT COMERCIO DE MATERIAIS MEDICOS LTDA", "MANIA VIRTUAL", "MARDEN", "MASSAR", "MAX SURGICAL COMERCIO DE IMPLANTES ORTOPEDICOS LTDA", "MAXIMED", "MAXIMEDICA ARTIGOS CIRURGICOS E HOSPITALARES LTDA", "MED CARE", "MED FIXX DISTRIBUIDORA", "MEDACTA", "MEDDIS COMERCIO E LOCACAO DE MATERIAIS CIRURGICOS LTDA", "MEDFIX", "MEDI HOUSE", "MEDIC CALL", "MEDICAL PRIME IMPORTACAO E EXPORTACAO E DISTRIBUIDORA DE PROSUTOS MEDICOS HOSPITALARES LTDA", "MEDICAL VENETUS", "MEDICAMENTAL HOSPITALAR LTDA", "MEDICSOLUTION PRODUTOS MEDICO HOSPITALARES LTDA", "MEDILYFE COMERCIO E IMPORTACAO DE PRODUTOS MEDICOS LTDA", "MERIT MEDICAL", "MF MEDICAL", "MJ SOLUTION ORTOPEDIA SOCIEDADE UNIPESSOAL LIMITADA", "MOCH GROUP", "MOGAMI IMPORTACAO E EXPORTACAO LTDA", "NAR SUPRIMENTOS", "NEUROCIENCIAS COM.", "NEUROSAFE ASSOCIADOS", "NEW AUDIO", "NEXXMED", "NIVAS", "NLMEDICAL", "NOVA MED TEC", "NOVATECH COMERCIO E REPRESENTACOES LTDA", "OBL INDUSTRIA E COMERCIO DE PRODUTOS DENTARIOS LTDA", "ODOMED", "OMNI MED COMERCIO DE ACESSORIOS E MATERIAIS CIRURGICOS LTDA", "ONCOPROD", "OPIMED", "ORCIMED", "ORTHO PLUS", "ORTHO SYSTEM COMERCIO, IMPORTACAO E EXPORTACAO DE IMPLANTES ORTOPEDICOS LTDA", "ORTHOFACE", "ORTHONEURO COMERCIO IMPORTACAO E EXPORTACAO DE PRODUTOS MEDICOSSA", "ORTHOTRAUMA", "ORTOCIR", "ORTOLIM", "OSARTIS", "OSSIS MEDICAL", "OSTEO SOLUTION COMERCIO, IMPORTACAO E EXPORTACAO DE ARTIGOS HOSPITALARES LTDA", "OSTEO21 DISTRIBUIDORA E IMPORTADORA DE PRODUTOS MEDICOS LTDA", "OSTEOCAMP IMPL & MAT", "OSTEOLINK PRODUTOS MEDICOS LTDA", "OSTEONEW IMPORTACAO EXPORTACAO E COMERCIO DE MATERIAIS MEDICOS HOSPITALARES LTDA", "OSTEOPRIME COMERCIO DE IMPLANTES ORTOPEDICOS LTDA", "OSTEOTECH COMERCIO", "OSTEUM", "OTN SURGICAL MATERIAIS CIRURGICOS LTDA", "OTOLIGICA BRASIL", "OTOLINE", "PAJUNK", "PHONAK DO BRASIL", "PHYSIOMED IMPORTACAO", "POLIHMEDICAL COMERCIO DE TECNOLOGIAS MEDICAS LTDA", "POLITEC IMPORTACAO", "PRACTICAL", "PREMIUM MEDICAL SOLUCOES EM IMAGEM LTDA", "PRIDE SURGERY", "PRIMAX", "PRIME SURGIC... (nome ilegível)", "PROMEDON DO BRASIL PRODUTOS MEDICO HOSPITALARES LTDA", "PROXY", "QINO", "QUALIMEDIC MATERIAIS CIRURGICOS LTDA", "QUANTICA COMERCIO IMPORTACAO E EXPORTACAO LTDA", "R SATTIN COMERCIO DE PRODUTOS MEDICOHOSPITALARES LTDA", "R3A", "RA2 PRINT", "RC MEDICAL COMERCIO", "RCL SPORTS IMPORTACAO E COMERCIO DE MATERIAIS HOSPITALARES LTDA", "RENOVA", "RICHARDS DO BRASIL PRODUTOS CIRURGICOS LTDA", "RIMEDUALC IMPORTACAO EXPORTACAO E COMERCIO DE PRODUTOS PARA SAUDE EIRELI", "RIO TEC", "RISE MEDICAL", "RJB COMERCIO DE PRODUTOS CORRELATOS A SAUDE LTDA", "RL MEDICAL", "ROOTER MEDICAL", "ROVER DISTRIBUIDORA DE PRODUTOS PARA SAUDE EIRELI", "ROYAL MED", "RSA IMPLANTES", "SAO PAULO SURGICAL COMERCIO DE MATERIAL HOSPITALAR LTDA", "SCHULTZ", "SETORMED", "SIGMA CIRURGICA", "SILIMED INDUSTRIA DE IMPLANTES LTDA", "SMART SURGICAL IMPORTACAO E COMERCIO DE MATERIAL HOSPITALAR LTDA", "SMITH & NEPHEW", "SOMMAPRODUTOS HOSPITALARES LTDA", "SOS MEDICAL", "SP OSTEO DISTRUIBUID", "SPINECARE SUPRIMENTOS MEDICOS E HOSPITALARES LTDA", "STARK MEDICAL COMERCIO DE PRODUTOS MEDICOS E HOSPITALARES LTD", "STORM-COMERCIO DE PR", "STRYKER-HOWMEDICA", "STUTT MED DISTRIBUIDORA DE PRODUTOS HOSPITALARES LTDA", "SUPPORT SURGICAL COM", "SUPRI ARTIGOS MEDICOHOSPITALARES LTDA", "SUPRIQUALI SUPRIMENT", "SURGICARE COMERCIO DE PRODUTOS CIRURGICOS LTDA", "SURGITEC", "SYNCROFILM DISTRIBUIDORA LTDA", "TECHTOOLS", "TECMEDIC COMERCIO DE PRODUTOS MEDICOS LTDA", "TECNIMED COMERCIO E IMPORTACAO DE PRODUTOS MEDICOS HOSPITALARES LTDA", "TITANIUM BIO", "TITANIUM COMERCIO DE MATERIAIS MEDICOS E CIRURGICOS LTDA", "TITANIUM COMERCIO DE PRODUTOS MEDICOS E IMPLANTES EIRELI", "TOP SURGICAL COMERCIO DE MATERIAIS CIRURGICOS LTDA", "TRAUFIX", "TRAUMA CARE", "TRINOM COMERCIO DE PRODUTOS MEDICOS E ODONTOLOGICOS LTDA", "TYCO/AUTOSUTURE", "ULTTRA MEDICAL BRASIL COMERCIO, IMPORTACAO E EXPORTACAO LTDA", "UNION MEDIC IMPORTACAO E EXPORTACAO DE PRODUTOS MEDICOS LTDA", "VERITAS COMERCIO PRODUTOS MEDICOS HOSPITALARES LTDA", "VERTRAUEN", "VIAMEDICAL", "VIAOFTALMO", "VIP LINE", "VIP ORTOPEDIA", "VISION LINE", "VITAL UNION", "VOLMED", "VORTEX MEDICAL", "WOLFORD", "WORK LIFE", "X - SAFE COMERCIO", "ZAMMA"]};
+const JUST13 = "Paciente com obstrução nasal bilateral, mais à direita, há cerca de três anos, e cerca de quatro sinusites à direita desde o começo do ano, com secreção amarela e dor na bochecha. Usou spray de corticoide todos os dias por seis meses e lavagem nasal, com melhora parcial e retorno dos sintomas, e antibiótico três vezes esse ano. A nasofibroscopia mostra desvio septal à direita, descrito como bem obstrutivo, conchas inferiores grandes dos dois lados e secreção purulenta com edema no meato médio direito. Indicada cirurgia por rinossinusite crônica maxilar e etmoidal à direita refratária a tratamento clínico, desvio septal e hipertrofia de conchas inferiores.";
+const JUST12 = 'Rinossinusite crônica maxilar e etmoidal à direita, refratária a tratamento clínico, com desvio septal e hipertrofia de conchas inferiores. Paciente refere cerca de quatro sinusites desde o começo do ano, sempre do lado direito, <span class="c2" title="Segunda leitura: a melhora parcial foi dita sobre o spray e a lavagem; o antibiótico foi dito em frase separada. A frase atribui a melhora aos três.">apesar de spray de corticoide todo dia por seis meses, lavagem nasal e três usos de antibiótico este ano, com melhora parcial e retorno dos sintomas</span>. Refere obstrução nasal bilateral, mais à direita, há cerca de três anos. À nasofibroscopia, há secreção purulenta e edema no meato médio direito, septo desviado para a direita, bem obstrutivo, e conchas inferiores grandes dos dois lados. Indicada cirurgia endoscópica nasossinusal.';
+
+let S;
+function inicial(){
+  S = {
+    procs:[
+      {cod:"30501539",termo:"Septoplastia por videoendoscopia",qtd:1,lado:"Não se aplica",princ:true,conf:false},
+      {cod:"30502322",termo:"Sinusectomia maxilar - via endonasal por videoendoscopia",qtd:1,lado:"Direito",princ:false,conf:false},
+      {cod:"30502314",termo:"Etmoidectomia intranasal por videoendoscopia",qtd:1,lado:"Direito",princ:false,conf:false},
+      {cod:"30501458",termo:"Turbinectomia ou turbinoplastia - unilateral",qtd:2,lado:"Bilateral",princ:false,conf:false}],
+    opme:[
+      {item:"Lâmina do microdebridador",qtd:1,uso:"",achado:"",marcas:["Medtronic","Storz",""],hist:[false,false,false]},
+      {item:"Hemostático absorvível",qtd:1,uso:"",achado:"",marcas:["","",""],hist:[false,false,false]}],
+    forn:[{n:"Inbone",h:false},{n:"Veritas",h:false},{n:"Maximedica",h:false}],
+    histMostrado:false, histUsado:false, vistos:{}, exemploC:false, relAberto:false
+  };
+}
+const LADOS=["","Não se aplica","Direito","Esquerdo","Bilateral"];
+function el(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function toast(t){const e=el("toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",3200)}
+function tela(n,passo){["t1","t2","t3","t4"].forEach((t,i)=>el(t).classList.toggle("oculto",i+1!==n));el("passo").textContent=passo;scrollTo(0,0)}
+
+/* tela 1 → 2 */
+function abrirSolicitacao(){
+  tela(2,"Passo 2 de 5: a Monet monta o pedido");
+  const passos=[
+    ["Lendo a conduta e a transcrição","IA, etapa A: só os nomes dos procedimentos"],
+    ["Buscando os códigos na tabela TUSS vigente","sem IA: 4 procedimentos, candidatos da tabela da ANS"],
+    ["Escrevendo o pedido","IA, etapa B: escolhe só entre os candidatos"],
+    ["Conferindo códigos, termos, lados e negações","sem IA: corrige à força só o que é certeza"],
+    ["Segunda leitura, frase por frase, contra a consulta","IA, etapa C: destaca o que não tem fonte"]];
+  const ul=el("procl"); ul.innerHTML="";
+  passos.forEach(p=>{const li=document.createElement("li");li.innerHTML=`<span class="ic">○</span><span>${p[0]}<br><small>${p[1]}</small></span>`;ul.appendChild(li)});
+  let i=0; const lis=[...ul.children];
+  (function prox(){
+    if(i>0){lis[i-1].className="feito";lis[i-1].querySelector(".ic").textContent="✓"}
+    if(i<lis.length){lis[i].className="vez";lis[i].querySelector(".ic").textContent="…";i++;setTimeout(prox,900)}
+    else setTimeout(()=>{tela(3,"Passo 3 de 5: confira os códigos (comece pela septoplastia, o principal)");desenhar()},500);
+  })();
+}
+
+/* folha */
+function desenhar(){desenharProcs();desenharOpme();desenharForn();desenharJust();atualizar()}
+function desenharJust(){el("just").innerHTML = S.exemploC ? JUST12 : esc(JUST13)}
+function desenharProcs(){
+  el("procs").innerHTML = S.procs.map((p,i)=>`<tr class="${p.conf?"":"pend"}">
+    <td>${p.conf?'<span style="color:var(--verde2)">✓</span>':'<span class="aviso-ic" title="sugerido, não conferido">⚠</span>'}</td>
+    <td class="cod">${p.cod}</td><td>${esc(p.termo)}</td>
+    <td><input class="inp qtd" type="number" min="1" value="${p.qtd}" onchange="S.procs[${i}].qtd=+this.value;S.procs[${i}].conf=false;desenhar()"></td>
+    <td><select class="sel ${p.lado?"":"falta"}" onchange="S.procs[${i}].lado=this.value;S.procs[${i}].conf=false;desenhar()">${LADOS.map(l=>`<option ${l===p.lado?"selected":""} value="${l}">${l||"[A CONFIRMAR]"}</option>`).join("")}</select></td>
+    <td style="text-align:center"><input type="radio" name="princ" ${p.princ?"checked":""} onchange="S.procs.forEach((q,j)=>q.princ=j===${i});desenhar()"></td>
+    <td><button class="conf ${p.conf?"ok":""}" onclick="conferir(${i})">${p.conf?"conferido":"Conferir"}</button></td>
+    <td><button class="x" title="remover" onclick="S.procs.splice(${i},1);desenhar()">×</button></td></tr>`).join("");
+}
+function conferir(i){
+  const p=S.procs[i];
+  if(!p.lado){toast("Preencha o lado antes de conferir.");return}
+  p.conf=!p.conf; desenhar();
+  const pr=S.procs.find(q=>q.princ);
+  if(pr && pr.conf && pr.cod==="30501539" && !S.histMostrado){S.histMostrado=true;el("bannerHist").classList.remove("oculto");el("passo").textContent="Passo 4 de 5: aproveite o que você usou nos pedidos anteriores";el("bannerHist").scrollIntoView({behavior:"smooth",block:"center"})}
+}
+function fecharHist(){el("bannerHist").classList.add("oculto")}
+function usarHistorico(){
+  const H={"lâmina do microdebridador":["Medtronic","Storz","Olympus"],"hemostático absorvível":["Ethicon","Baxter","B. Braun"]};
+  S.opme.forEach(o=>{const h=H[o.item.toLowerCase()]; if(!h) return;
+    const tem=o.marcas.filter(Boolean).map(m=>m.toLowerCase());
+    const novas=h.filter(m=>!tem.includes(m.toLowerCase()));
+    o.marcas=o.marcas.map((m,k)=>{if(m) return m; const n=novas.shift(); if(n){o.hist[k]=true;return n} return ""});
+  });
+  ["Inbone","Veritas","Maximedica"].forEach(n=>{if(!S.forn.some(f=>f.n.toLowerCase()===n.toLowerCase())) S.forn.push({n,h:true})});
+  S.histUsado=true; fecharHist(); desenhar();
+  toast("Marcas que faltavam preenchidas a partir dos pedidos anteriores (em laranja até você conferir).");
+  el("passo").textContent="Passo 4 de 5: complete o que falta e emita";
+}
+function desenharOpme(){
+  el("opme").innerHTML = S.opme.map((o,i)=>{const n=o.marcas.filter(Boolean).length;
+    return `<tr><td><b>${esc(o.item)}</b></td>
+    <td><input class="inp qtd" type="number" min="1" value="${o.qtd}" onchange="S.opme[${i}].qtd=+this.value"></td>
+    <td><input class="inp ${o.uso||o.achado?"":"falta-i"}" style="width:100%" value="${esc(o.uso)}" placeholder="sem dado do paciente" onchange="S.opme[${i}].uso=this.value.trim();desenharOpme();atualizar()"></td>
+    <td><input class="inp ${o.uso||o.achado?"":"falta-i"}" style="width:100%" value="${esc(o.achado)}" placeholder="achado deste caso" onchange="S.opme[${i}].achado=this.value.trim();desenharOpme();atualizar()"></td>
+    <td><div class="opme-marcas">${o.marcas.map((m,k)=>`<input class="inp ${o.hist[k]?"hist":""}" list="listaMarca" value="${esc(m)}" placeholder="marca ${k+1}" onchange="S.opme[${i}].marcas[${k}]=this.value.trim();S.opme[${i}].hist[${k}]=false;desenharOpme();atualizar()">`).join("")}<span class="cont ${n>=3?"ok":"falta"}">marcas: ${n} de 3</span></div></td>
+    <td><button class="x" onclick="S.opme.splice(${i},1);desenhar()">×</button></td></tr>`}).join("");
+}
+function addMat(){const v=el("novoMat").value.trim(); if(!v) return; S.opme.push({item:v,qtd:1,uso:"",achado:"",marcas:["","",""],hist:[false,false,false]}); el("novoMat").value=""; desenhar()}
+function desenharForn(){
+  el("forn").innerHTML = S.forn.map((f,i)=>`<span class="fchip ${f.h?"hist":""}">${esc(f.n)}<button class="x" onclick="S.forn.splice(${i},1);desenhar()">×</button></span>`).join("") || '<span class="nota">Nenhum fornecedor.</span>';
+}
+function addForn(){const v=el("novoForn").value.trim(); if(!v) return; if(!S.forn.some(f=>f.n.toLowerCase()===v.toLowerCase())) S.forn.push({n:v,h:false}); el("novoForn").value=""; desenhar()}
+
+/* relacionados */
+function alternarRel(){S.relAberto=!S.relAberto;el("rel").classList.toggle("oculto",!S.relAberto);el("bRel").textContent=S.relAberto?"Ocultar relacionados ▴":"Ver relacionados ▾";if(S.relAberto)desenharRel("")}
+function semAc(s){return s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase()}
+function desenharRel(f){
+  const no=new Set(S.procs.map(p=>p.cod)); const q=semAc(f||"");
+  const itens=DADOS.rel.filter(r=>!no.has(r[0]) && (!q || semAc(r[0]+" "+r[1]).includes(q)));
+  const nomes={"30501":"Nariz (30501…)","30502":"Seios paranasais (30502…)"};
+  let html="", ult="";
+  const ordem=[...itens].sort((a,b)=>{const ga=a[2].includes("anterior")?0:a[2].includes("mesma via")?1:2, gb=b[2].includes("anterior")?0:b[2].includes("mesma via")?1:2; return ga-gb || a[0].localeCompare(b[0])});
+  ordem.forEach(r=>{const g=r[2].includes("anterior")?"Você já usou":r[2].includes("mesma via")?"Mesma via (vídeo)":"Outros da mesma área";
+    if(g!==ult){html+=`<div class="grupo">${g}</div>`;ult=g}
+    html+=`<div class="it"><button class="mais-it" onclick="addRel('${r[0]}')">+</button><div><span class="cod">${r[0]}</span> ${esc(r[1])}<div class="mot">${nomes[r[0].slice(0,5)]||""}</div></div></div>`});
+  el("relLista").innerHTML = html || '<div class="it">Nada encontrado.</div>';
+}
+function addRel(c){const r=DADOS.rel.find(x=>x[0]===c); S.procs.push({cod:r[0],termo:r[1],qtd:1,lado:"",princ:false,conf:false}); desenhar(); desenharRel(document.querySelector("#rel input").value); toast(`${c} entrou no pedido com ⚠: escolha o lado e confira.`)}
+
+/* avisos */
+const AVISOS_IA=[
+ {id:"car",t:"Caráter da cirurgia (eletivo ou urgência) não foi dito.",res:()=>!!el("carater").value},
+ {id:"cod",t:"Todos os códigos foram sugeridos a partir da tabela e estão não conferidos.",res:()=>S.procs.every(p=>p.conf)},
+ {id:"pri",t:"Principal: foi marcada a septoplastia, o primeiro procedimento citado. Conferir.",res:()=>{const p=S.procs.find(q=>q.princ);return p&&p.conf}},
+ {id:"sep",t:"Septoplastia com lado \"Não se aplica\" (septo é estrutura de linha média), embora tenha sido dito \"tudo à direita\".",res:null},
+ {id:"tur",t:"Turbinectomia: o termo da tabela é unilateral e foi dito nas duas conchas; por isso quantidade 2 e lado Bilateral.",res:null},
+ {id:"jop",t:"Justificativa do OPME não foi dita. Sugestões, só para conferir: lâmina, provável uso na ressecção de tecido nos procedimentos endoscópicos nasais; hemostático, provável uso na hemostasia ao final da cirurgia.",res:()=>S.opme.every(o=>o.uso||o.achado)},
+ {id:"mar",t:"",res:()=>S.opme.every(o=>o.marcas.filter(Boolean).length>=3),din:()=>{const f=S.opme.filter(o=>o.marcas.filter(Boolean).length<3);const urg=el("carater").value==="Urgência";return "Menos de três marcas"+(urg?"":": o convênio pode abrir junta médica (RN ANS 424/2017)")+". "+(f.length?"Itens: "+f.map(o=>o.item.toLowerCase()+" ("+o.marcas.filter(Boolean).length+" de 3)").join(" e ")+".":"")}},
+ {id:"tc",t:"Tomografia: foi dito que foi feita, mas o resultado não está disponível. Data, serviço e quem assinou ficaram [A CONFIRMAR]. Não foi usada na justificativa.",res:null},
+ {id:"for",t:"",res:()=>S.forn.length>=3,din:()=>"Menos de três fornecedores: "+S.forn.length+" de 3."}
+];
+function atualizar(){
+  el("carater").classList.toggle("falta",!el("carater").value);
+  let n=0; el("avisos").innerHTML = AVISOS_IA.map(a=>{
+    const resolvido = a.res ? a.res() : !!S.vistos[a.id];
+    if(a.id==="for" && resolvido) return "";
+    n++; const txt=a.din?a.din():a.t;
+    return `<div class="av ${resolvido?"res":""}"><span class="n">${resolvido?"✓":n}</span><span>${esc(txt)}</span>${(!a.res&&!resolvido)?`<button class="btn3 vi" onclick="S.vistos['${a.id}']=true;atualizar()">ok, visto</button>`:""}</div>`}).join("");
+  el("etapaC").innerHTML = S.exemploC
+    ? `<span class="n" style="background:#ffe9a8">!</span><span><b>Segunda leitura:</b> 1 trecho destacado na justificativa (passe o mouse sobre ele). Exemplo real da rodada 12 dos testes. <button class="btn3" onclick="S.exemploC=false;desenhar()">voltar à rodada 13</button></span>`
+    : `<span class="n" style="background:var(--verde);color:var(--verde2)">✓</span><span><b>Segunda leitura:</b> nenhuma frase sem fonte nesta rodada de teste. <button class="btn3" onclick="S.exemploC=true;desenhar()">ver como fica um destaque</button></span>`;
+  const falta=S.procs.filter(p=>!p.conf).length, princ=S.procs.filter(p=>p.princ).length;
+  const ok= falta===0 && princ===1 && S.procs.length>0;
+  el("bEmitir").disabled=!ok;
+  el("bloq").innerHTML = ok ? "<b>Emitir liberado.</b> O que ainda estiver em amarelo vai aparecer num aviso, sem travar."
+    : `<b>Emitir travado:</b> ${falta?falta+" código(s) não conferido(s)":""}${falta&&princ!==1?" e ":""}${princ!==1?"marque um procedimento principal":""}. Só código trava; o resto só avisa.`;
+}
+
+/* emitir */
+function modal(html){el("md").innerHTML=html;el("mf").style.display="flex"}
+function fecharModal(){el("mf").style.display="none"}
+function emitir(){
+  const pend=[];
+  if(!el("carater").value) pend.push("Caráter (eletivo ou urgência) não marcado");
+  const acs=document.querySelectorAll("#papel .ac").length; if(acs) pend.push(acs+" campo(s) ainda [A CONFIRMAR] no texto");
+  S.opme.forEach(o=>{if(!o.uso&&!o.achado) pend.push(`${o.item}: justificativa [A CONFIRMAR]`)});
+  S.opme.forEach(o=>{const n=o.marcas.filter(Boolean).length;if(n<3)pend.push(`${o.item}: ${n} de 3 marcas`+(el("carater").value==="Urgência"?"":" (o convênio pode abrir junta médica)"))});
+  if(S.forn.length<3) pend.push(`Fornecedores: ${S.forn.length} de 3`);
+  if(S.exemploC) pend.push("Trecho destacado pela segunda leitura na justificativa");
+  modal(`<h2 class="serif">Antes de emitir</h2>${pend.length?`<p>Ainda há pontos em aberto. Eles não impedem a emissão:</p><ul>${pend.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`:"<p>Tudo conferido.</p>"}
+  <div class="acts"><button class="btn2" onclick="fecharModal()">Voltar e corrigir</button><button class="btn" onclick="assinatura()">${pend.length?"Emitir mesmo assim":"Continuar"}</button></div>`);
+}
+function assinatura(){
+  modal(`<h2 class="serif">Como assinar?</h2>
+  <button class="opc" onclick="emitido('IMPRESSA PARA ASSINAR À MÃO')"><b>Imprimir e assinar à mão</b><span>Sai o PDF com linha de assinatura.</span></button>
+  <button class="opc" onclick="emitido('ASSINADA DIGITALMENTE (SIMULAÇÃO)')"><b>Assinar digitalmente</b><span>Mesmo fluxo da receita na Memed, se a Memed aceitar este documento (pendência do Júlio).</span></button>
+  <div class="acts"><button class="btn2" onclick="fecharModal()">Cancelar</button></div>`);
+}
+function emitido(forma){
+  el("formaAss").textContent=forma;
+  modal(`<h2 class="serif">Salvar como pacote?</h2>
+  <p>Você repetiu esse conjunto (septoplastia com os mesmos materiais). Quer salvar como pacote para os próximos pedidos?</p>
+  <label class="nota">Nome do pacote</label><input class="campo-uso" value="Septoplastia + sinusectomia endoscópica">
+  ${S.opme.map(o=>`<label class="nota">${esc(o.item)}: uso do material (sem dado do paciente)</label><input class="campo-uso" value="${esc(o.uso||"")}" placeholder="ex.: hemostasia ao final da cirurgia">`).join("")}
+  <p class="nota">O pacote grava só o campo "uso do material"; o "achado do caso" nunca é gravado. Também guarda códigos, quantidades, marcas e fornecedores, nada da história ou do exame deste paciente.</p>
+  <div class="acts"><button class="btn2" onclick="fim(false)">Agora não</button><button class="btn" onclick="fim(true)">Salvar pacote</button></div>`);
+}
+function fim(salvou){
+  fecharModal();
+  const p=el("papel").cloneNode(true);
+  p.querySelectorAll(".nao-imprime,.x").forEach(e=>e.remove());
+  p.querySelectorAll("[contenteditable]").forEach(e=>e.removeAttribute("contenteditable"));
+  p.querySelectorAll(".c2").forEach(e=>e.replaceWith(document.createTextNode(e.textContent)));
+  const car=el("carater").value; const sel=p.querySelector("#carater"); if(sel) sel.parentNode.innerHTML="Caráter: "+(car||'<span class="ac">[A CONFIRMAR]</span>');
+  const tbP=p.querySelector("#procs"); tbP.innerHTML=S.procs.map(q=>`<tr><td></td><td class="cod">${q.cod}</td><td>${esc(q.termo)}${q.princ?" (principal)":""}</td><td>${q.qtd}</td><td>${esc(q.lado||"")}</td><td></td><td></td><td></td></tr>`).join("");
+  const tbO=p.querySelector("#opme"); tbO.innerHTML=S.opme.map(o=>`<tr><td>${esc(o.item)}</td><td>${o.qtd}</td><td colspan="2">${(o.uso||o.achado)?esc([o.uso,o.achado].filter(Boolean).join("; ")):'<span class="ac">[A CONFIRMAR: justificativa]</span>'}</td><td>${o.marcas.filter(Boolean).map(esc).join(", ")}</td><td></td></tr>`).join("");
+  tbO.parentNode.querySelector("thead").innerHTML="<tr><th>Item</th><th>Qtd</th><th colspan=\"2\">Justificativa</th><th>Marcas</th><th></th></tr>";
+  tbP.parentNode.querySelector("thead").innerHTML="<tr><th></th><th>Código</th><th>Procedimento (termo TUSS)</th><th>Qtd</th><th>Lado</th><th></th><th></th><th></th></tr>";
+  p.querySelectorAll(".ac").forEach(e=>e.classList.remove("ac"));
+  p.querySelector("#forn").innerHTML=S.forn.map(f=>esc(f.n)).join(" · ");
+  p.querySelectorAll(".hist").forEach(e=>e.classList.remove("hist"));
+  p.querySelectorAll("tr.pend").forEach(e=>e.classList.remove("pend"));
+  el("papelFinal").innerHTML=p.innerHTML;
+  tela(4,"Passo 5 de 5: o documento que sai");
+  if(salvou) toast("Pacote salvo (simulação). No próximo pedido de septoplastia a Monet pergunta: Usar pacote?");
+}
+function voltarFolha(){tela(3,"De volta à folha");}
+function recomecar(){fecharModal();inicial();el("carater").value="";el("bannerHist").classList.add("oculto");el("rel").classList.add("oculto");el("bRel").textContent="Ver relacionados ▾";tela(1,"Passo 1 de 5: a consulta terminou; abra a solicitação cirúrgica")}
+el("listaEmp").innerHTML=DADOS.emp.map(e=>`<option value="${esc(e)}">`).join("");
+el("mf").addEventListener("click",e=>{if(e.target.id==="mf")fecharModal()});
+recomecar();
+if(location.hash==="#folha"){tela(3,"Passo 3 de 5: confira os códigos (comece pela septoplastia, o principal)");desenhar()}
+if(location.hash==="#rel"){tela(3,"");desenhar();conferir(0);alternarRel()}
+</script>
+</body>
+</html>

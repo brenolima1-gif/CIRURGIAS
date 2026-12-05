@@ -1,0 +1,37 @@
+31005470 | Colecistectomia com colangiografia por videolaparoscopia
+31005101 | Colecistectomia com colangiografia
+31005489 | Colecistectomia com fístula biliodigestiva por videolaparoscopia
+31005543 | Coledocotomia ou coledocostomia com colecistectomia por videolaparoscopia
+31005110 | Colecistectomia com fístula biliodigestiva
+31005446 | Coledocotomia ou coledocostomia com colecistectomia
+30101913 | TU partes moles - exérese
+30101468 | Exérese de lesão / tumor de pele e mucosas
+30210119 | Exérese de tumor maligno de pele
+31009204 | Neuroblastoma abdominal - exérese
+82000743 | Exérese de lipoma na região buco-maxilo-facial
+30302137 | Tumor de órbita - exérese
+30308046 | Exérese de tumor de esclera
+30303109 | Tumor de conjuntiva - exérese
+30101441 | Exérese de lesão com auto-enxertia
+30206065 | Exérese de tumor por via endoscópica
+30401038 | Exérese de tumor com fechamento primário
+30210127 | Exérese de tumor benigno, cisto ou fístula
+30202051 | Exérese de tumor e enxerto cutâneo ou mucoso
+30501199 | Exérese de tumor nasal por vídeo-endoscópico
+30312035 | Exérese de tumor de coróide e/ou corpo ciliar
+30501440 | Tumor intranasal - exérese por via transnasal
+30501431 | Tumor intranasal - exérese por rinotomia lateral
+30212081 | Exérese de tumor benigno, cisto ou fístula cervical
+30402093 | Tumor benigno de conduto auditivo externo - exérese
+30101476 | Exérese de tumor e rotação de retalho músculo-cutâneo
+30502101 | Exérese de tumor de seios paranasais por via endoscopica
+31101470 | Tumores retro-peritoneais malignos unilaterais - exérese
+30602076 | Exérese de lesão da mama por marcação estereotáxica ou roll
+31301088 | Exérese de lesão da vulva e/ou do períneo (por grupo de até 5 lesões)
+30101581 | Extensos ferimentos, cicatrizes, ou tumores - exérese e enxerto cutâneo
+30502098 | Exérese de tumor com abordagem craniofacial oncológica seios...(tempo facial)
+30101549 | Extensos ferimentos, cicatrizes ou tumores - exérese e retalhos cutâneos à distância
+30501180 | Exérese de tumor com abordagem craniofacial oncológica (tempo facial) pirâmide nasal
+30101573 | Extensos ferimentos, cicatrizes ou tumores - exérese e rotação de retalhos musculares
+30101565 | Extensos ferimentos, cicatrizes ou tumores - exérese e rotação de retalhos miocutâneos
+AVISO: "exérese de lipoma de parede abdominal": 52 resultados a mais não mostrados

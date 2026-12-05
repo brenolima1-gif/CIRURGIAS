@@ -1,0 +1,39 @@
+31102050 | Colocação cistoscópica de duplo J unilateral
+31103030 | Biópsia endoscópica de bexiga (inclui cistoscopia)
+40201066 | Cistoscopia e/ou uretroscopia
+31102360 | Ureterorrenolitotripsia flexível a laser unilateral
+31102565 | Ureterorrenolitotripsia rígida unilateral a laser
+31102379 | Ureterorrenolitotripsia rígida unilateral
+31102077 | Colocação ureteroscópica de duplo J unilateral
+31102042 | Colocação cirúrgica de duplo J unilateral
+31102069 | Colocação nefroscópica de duplo J unilateral
+30913098 | Dissecção de veia com colocação cateter venoso
+30913071 | Dissecção de vaso umbilical com colocação de cateter
+30912083 | Colocação de cateter intracavitário para monitorização hemodinâmica
+30726417 | Artroplastia de joelho infectada (limpeza articular e/ou retirada de um ou mais componentes e/ou colocação de espaçador articular) - tratamento cirúrgico
+40813347 | Colocação percutânea de cateter pielovesical
+40813231 | Colocação de cateter venoso central ou portocath
+40202100 | Colocação de cateter para braquiterapia endobrônquica
+41206037 | Colocação ou retirada dos cateteres - 1 colocação e 1 retirada por inserção
+31003206 | Colocação de sonda enteral
+31002013 | Colocação de banda gástrica
+30905010 | Colocação de balão intra-aórtico
+30905028 | Colocação de stent na aorta sem CEC
+30802032 | Colocação de molde brônquico por toracotomia
+31002285 | Colocação de banda gástrica por videolaparoscopia
+30804116 | Retirada de dreno tubular torácico (colocado em outro serviço)
+30801028 | Colocação de prótese traqueal ou traqueobrônquica (qualquer via)
+30602319 | Retirada da válvula após colocação de expansor permanente - em mama
+30801109 | Traqueostomia com colocação de órtese traqueal ou traqueobrônquica por via cervical
+30801010 | Colocação de órtese traqueal, traqueobrônquica ou brônquica, por via endoscópica (tubo de silicone ou metálico)
+40813339 | Colocação de stent renal
+40813320 | Colocação de stent biliar
+40813215 | Colocação de stent aórtico
+40813355 | Colocação percutânea de stent vascular
+82001138 | Reabertura - colocação de cicatrizador
+40813193 | Colocação de stent em ramo intracraniano
+40202127 | Colocação de prótese traqueal ou brônquica
+AVISO: "colocação de cateter ureteral duplo J": 23 resultados a mais não mostrados
+31102360 | Ureterorrenolitotripsia flexível a laser unilateral 
+31102077 | Colocação ureteroscópica de duplo J unilateral 
+40201066 | Cistoscopia e/ou uretroscopia 

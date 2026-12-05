@@ -1,0 +1,2 @@
+{"secao": "JUSTIFICATIVA", "trecho": "cerca de cinco semanas de terapia expulsiva", "problema": "Foi dito 'cinco semanas', sem aproximação; o pedido acrescentou 'cerca de'.", "fonte": "Você já está há cinco semanas com o cálculo parado e tomando o remédio para ajudar a eliminar"}
+FIM_SEGUNDA_LEITURA

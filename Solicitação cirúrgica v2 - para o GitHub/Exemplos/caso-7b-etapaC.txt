@@ -1,0 +1,3 @@
+{"secao": "JUSTIFICATIVA", "trecho": "cerca de cinco semanas", "problema": "A duração foi dita como cinco semanas, sem aproximação; o pedido acrescentou 'cerca de'.", "fonte": "Você já está há cinco semanas com o cálculo parado"}
+{"secao": "OPME", "trecho": "cálculo de 14 mm no ureter distal direito", "problema": "Achado clínico vindo do PACOTE, que não consta nas fontes desta consulta; a tomografia descreve cálculo de 8 mm no ureter proximal esquerdo.", "fonte": "fragmentação do cálculo por laser; cálculo de 14 mm no ureter distal direito"}
+FIM_SEGUNDA_LEITURA

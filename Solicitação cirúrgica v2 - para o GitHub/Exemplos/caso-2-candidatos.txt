@@ -1,0 +1,38 @@
+30733073 | Reconstrução, retencionamento ou reforço do ligamento cruzado anterior ou posterior # - procedimento videoartroscópico de joelho
+30734053 | Reconstrução, retencionamento ou reforço de ligamento - procedimento videoartroscópico de tornozelo
+30736056 | Reconstrução, retencionamento ou reforço de ligamento # - procedimento videoartroscópico de cotovelo
+30737052 | Reconstrução, retencionamento ou reforço de ligamento ou reparo de cartilagem triangular # - procedimento videoartroscópico de punho e túnel do carpo
+30733103 | Instabilidade femoro-patelar, release lateral da patela, retencionamento, reforço ou reconstrução do ligamento patelo-femoral medial # - procedimento videoartroscópico de joelho
+30305020 | Reconstrução da câmara anterior
+30726247 | Reconstruções ligamentares do pivot central - tratamento cirúrgico
+30201098 | Reconstrução total do lábio
+30201128 | Reconstrução parcial do lábio
+30722640 | Reconstrução de leito ungueal
+30201047 | Excisão com reconstrução total
+31004288 | Reconstrução total anoperineal
+30301220 | Supercílio - reconstrução total
+30212138 | Reconstrução de esôfago cervical
+30401054 | Reconstrução de orelha - retoques
+31206077 | Epispadia - reconstrução por etapa
+30201080 | Reconstrução de sulco gengivo-labial
+30215048 | Reconstrução craniana ou craniofacial
+30501300 | Reconstrução total de nariz - por estágio
+30724260 | Reconstrução de quadril com fixador externo
+30201039 | Excisão com reconstrução à custa de retalhos
+30206294 | Reconstrução para fonação após laringectomia
+30210100 | Reconstrução com rotação do músculo temporal
+30401070 | Reconstrução total de orelha - único estágio
+30602262 | Reconstrução da mama com prótese e/ou expansor
+31306055 | Reconstrução perineal com retalhos miocutâneos
+30101689 | Reconstrução com retalhos de gálea aponeurótica
+30722632 | Reconstrução da falange com retalho homodigital
+30602254 | Reconstrução parcial da mama pós-quadrantectomia
+30602211 | Reconstrução da placa aréolo mamilar - unilateral
+30733057 | Meniscectomia - um menisco - procedimento videoartroscópico de joelho
+30735025 | Sinovectomia parcial ou subtotal - procedimento videoartroscópico de ombro
+30733022 | Sinovectomia parcial ou subtotal - procedimento videoartroscópico de joelho
+30736021 | Sinovectomia parcial ou subtotal - procedimento videoartroscópico de cotovelo
+30734029 | Sinovectomia parcial ou subtotal - procedimento videoartroscópico de tornozelo
+30737028 | Sinovectomia parcial ou subtotal - procedimento videoartroscópico de punho e túnel do carpo
+30738024 | Sinovectomia parcial e/ou remoção de corpos livres - procedimento videoartroscópico de coxofemoral
+AVISO: "reconstrução do ligamento cruzado anterior por artroscopia": 41 resultados a mais não mostrados
